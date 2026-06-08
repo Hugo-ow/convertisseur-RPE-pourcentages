@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0E0E0E" />
+  <title>Convertisseur RPE — Forceux Académie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #0E0E0E;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      color: #F2F2F2;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .logo {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #E63946;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #F2F2F2;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      font-weight: 400;
+      color: #7A7A7A;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: #141416;
+      border: 1px solid #2E2E2E;
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7A7A7A;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+
+    /* Mode toggle */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+
+    .mode-btn {
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1px solid #2E2E2E;
+      background: #1C1C1E;
+      color: #7A7A7A;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      line-height: 1.3;
+    }
+
+    .mode-btn.active {
+      background: #E63946;
+      border-color: #E63946;
+      color: #fff;
+    }
+
+    .mode-btn:hover:not(.active) {
+      border-color: #E63946;
+      color: #F2F2F2;
+      background: #262626;
+    }
+
+    .mode-btn:active { transform: scale(0.97); }
+
+    .swap-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #2E2E2E;
+      background: #1C1C1E;
+      color: #7A7A7A;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .swap-btn:hover { border-color: #E63946; color: #E63946; background: #262626; }
+    .swap-btn:active { transform: rotate(180deg) scale(0.95); }
+
+    /* Selects & inputs */
+    .fields-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #7A7A7A;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 7px;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      background: #1C1C1E;
+      border: 1px solid #2E2E2E;
+      border-radius: 8px;
+      color: #F2F2F2;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      padding: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .field select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A7A7A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .field select:focus,
+    .field input:focus { border-color: #E63946; }
+    .field input::placeholder { color: #2E2E2E; font-weight: 400; }
+
+    /* CTA */
+    .btn-calc {
+      width: 100%;
+      padding: 15px;
+      background: #E63946;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s;
+      letter-spacing: 0.02em;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .btn-calc:hover { background: #FF4D5A; }
+    .btn-calc:active { background: #B02A34; transform: scale(0.98); }
+
+    /* Error */
+    .error-msg {
+      background: rgba(230,57,70,0.1);
+      border: 1px solid #E63946;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #FF4D5A;
+      display: none;
+      margin-bottom: 1rem;
+    }
+
+    /* Result */
+    .result-card {
+      display: none;
+      background: #141416;
+      border: 1px solid #E63946;
+      border-radius: 14px;
+      padding: 1.5rem 1.25rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .result-card.visible { display: block; }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #7A7A7A;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-value {
+      font-size: 52px;
+      font-weight: 800;
+      color: #E63946;
+      line-height: 1;
+      margin-bottom: 0.35rem;
+    }
+
+    .result-sub {
+      font-size: 14px;
+      font-weight: 400;
+      color: #B3B3B3;
+      margin-bottom: 1.25rem;
+    }
+
+    .result-context {
+      background: #1C1C1E;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 400;
+      color: #B3B3B3;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .result-context strong {
+      color: #F2F2F2;
+      font-weight: 700;
+    }
+
+    /* RPE table reference */
+    .table-ref {
+      display: none;
+    }
+
+    .table-ref.visible { display: block; }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      min-width: 340px;
+    }
+
+    thead th {
+      text-align: center;
+      color: #7A7A7A;
+      font-weight: 800;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 7px 6px;
+      border-bottom: 1px solid #2E2E2E;
+    }
+
+    thead th:first-child { text-align: left; }
+
+    tbody td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #1C1C1E;
+      color: #B3B3B3;
+      text-align: center;
+      font-weight: 400;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody td:first-child {
+      font-weight: 800;
+      color: #F2F2F2;
+      text-align: left;
+    }
+
+    tbody td.highlighted {
+      background: #E63946 !important;
+      color: #fff !important;
+      font-weight: 800;
+      border-radius: 4px;
+    }
+
+    tbody tr:hover td { background: #1C1C1E; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #242424;
+      margin: 1rem 0;
+    }
+
+    .note {
+      font-size: 12px;
+      font-weight: 400;
+      color: #7A7A7A;
+      line-height: 1.6;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 400;
+      color: #7A7A7A;
+      margin-top: 1.5rem;
+    }
+
+    .footer a {
+      color: #E63946;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    @media (max-width: 360px) {
+      .result-value { font-size: 42px; }
+      .mode-btn { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <p class="logo">Forceux Académie</p>
+    <h1 class="page-title">Convertisseur RPE</h1>
+    <p class="page-subtitle">Convertis un RPE en pourcentage de 1RM, ou l'inverse — basé sur la table de Tuchscherer.</p>
+  </div>
+
+  <!-- Mode -->
+  <div class="card">
+    <p class="card-title">Direction de conversion</p>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btn-rpe-to-pct" onclick="setMode('rpe-to-pct')">
+        RPE + Reps<br>→ % 1RM
+      </button>
+      <button class="swap-btn" onclick="swapMode()" aria-label="Inverser la conversion">⇄</button>
+      <button class="mode-btn" id="btn-pct-to-rpe" onclick="setMode('pct-to-rpe')">
+        % 1RM + Reps<br>→ RPE
+      </button>
+    </div>
+  </div>
+
+  <!-- Inputs RPE → % -->
+  <div class="card" id="card-rpe-to-pct">
+    <p class="card-title">Tes paramètres</p>
+    <div class="fields-grid">
+      <div class="field">
+        <label for="sel-rpe">RPE</label>
+        <select id="sel-rpe">
+          <option value="10">10</option>
+          <option value="9.5">9.5</option>
+          <option value="9">9</option>
+          <option value="8.5">8.5</option>
+          <option value="8" selected>8</option>
+          <option value="7.5">7.5</option>
+          <option value="7">7</option>
+          <option value="6.5">6.5</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sel-reps-rpe">Reps</label>
+        <select id="sel-reps-rpe">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5" selected>5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+          <option value="11">11</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inputs % → RPE -->
+  <div class="card" id="card-pct-to-rpe" style="display:none;">
+    <p class="card-title">Tes paramètres</p>
+    <div class="fields-grid">
+      <div class="field">
+        <label for="inp-pct">% de 1RM</label>
+        <input type="number" id="inp-pct" placeholder="80" min="50" max="100" step="0.1" inputmode="decimal" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="sel-reps-pct">Reps</label>
+        <select id="sel-reps-pct">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5" selected>5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+          <option value="11">11</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-msg" id="fa-error">Saisis un pourcentage valide entre 50% et 100%.</div>
+
+  <button class="btn-calc" onclick="calculate()">Convertir</button>
+
+  <!-- Result -->
+  <div class="result-card" id="result-card">
+    <p class="result-label" id="result-label">Pourcentage estimé</p>
+    <p class="result-value" id="result-value">—</p>
+    <p class="result-sub" id="result-sub"></p>
+    <div class="result-context" id="result-context"></div>
+  </div>
+
+  <!-- Table reference -->
+  <div class="card table-ref" id="table-ref">
+    <p class="card-title">Table de référence complète</p>
+    <div class="table-wrap">
+      <table aria-label="Table RPE vers pourcentage de 1RM">
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <hr class="divider" />
+    <p class="note">Source : Mike Tuchscherer / Reactive Training Systems. Les valeurs sont des moyennes — la fatigue, le sommeil et la nutrition influencent le RPE réel.</p>
+  </div>
+
+  <div class="footer">
+    Un outil <a href="https://forceux-academie.com" target="_blank" rel="noopener">Forceux Académie</a>
+  </div>
+
+</div>
+
+<script>
+  // Table RPE × Reps → % (source : Tuchscherer / RTS)
+  const RPE_TABLE = {
+    10:  [100.0, 95.5, 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0],
+    9.5: [ 97.8, 93.9, 90.7, 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7],
+    9:   [ 95.5, 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3],
+    8.5: [ 93.9, 90.7, 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7, 64.0],
+    8:   [ 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3, 62.6],
+    7.5: [ 90.7, 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7, 64.0, 61.3],
+    7:   [ 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3, 62.6, 59.9],
+    6.5: [ 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7, 64.0, 61.3, 58.6],
+  };
+
+  const RPE_KEYS  = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5];
+  const REPS_KEYS = [1,2,3,4,5,6,7,8,9,10,11,12];
+
+  const RPE_CONTEXT = {
+    10:  'Effort maximal absolu — aucune rep supplémentaire possible.',
+    9.5: 'Quasiment maximal — peut-être 1 rep de plus avec beaucoup de chance.',
+    9:   'Rep de réserve — tu pourrais en faire 1 de plus.',
+    8.5: 'Entre 1 et 2 reps de réserve.',
+    8:   '2 reps de réserve — intensité de travail élevée.',
+    7.5: 'Entre 2 et 3 reps de réserve.',
+    7:   '3 reps de réserve — travail de volume confortable.',
+    6.5: '3 à 4 reps de réserve — échauffement / activation.',
+  };
+
+  let currentMode = 'rpe-to-pct';
+  let lastHighlight = null;
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btn-rpe-to-pct').classList.toggle('active', mode === 'rpe-to-pct');
+    document.getElementById('btn-pct-to-rpe').classList.toggle('active', mode === 'pct-to-rpe');
+    document.getElementById('card-rpe-to-pct').style.display = mode === 'rpe-to-pct' ? 'block' : 'none';
+    document.getElementById('card-pct-to-rpe').style.display = mode === 'pct-to-rpe' ? 'block' : 'none';
+    document.getElementById('result-card').classList.remove('visible');
+    document.getElementById('table-ref').classList.remove('visible');
+    document.getElementById('fa-error').style.display = 'none';
+  }
+
+  function swapMode() {
+    setMode(currentMode === 'rpe-to-pct' ? 'pct-to-rpe' : 'rpe-to-pct');
+  }
+
+  function findClosestRPE(pct, reps) {
+    const col = reps - 1;
+    let bestRPE = null;
+    let bestDiff = Infinity;
+    RPE_KEYS.forEach(rpe => {
+      const diff = Math.abs(RPE_TABLE[rpe][col] - pct);
+      if (diff < bestDiff) { bestDiff = diff; bestRPE = rpe; }
+    });
+    return { rpe: bestRPE, diff: bestDiff };
+  }
+
+  function buildTable(highlightRpe, highlightReps) {
+    const thead = document.getElementById('table-head');
+    const tbody = document.getElementById('table-body');
+
+    // Header
+    let hRow = '<tr><th>RPE \\ Reps</th>';
+    REPS_KEYS.forEach(r => { hRow += `<th>${r}</th>`; });
+    hRow += '</tr>';
+    thead.innerHTML = hRow;
+
+    // Body
+    tbody.innerHTML = '';
+    RPE_KEYS.forEach(rpe => {
+      const tr = document.createElement('tr');
+      let cells = `<td>${rpe}</td>`;
+      REPS_KEYS.forEach((r, i) => {
+        const val = RPE_TABLE[rpe][i];
+        const isHl = (rpe === highlightRpe && r === highlightReps);
+        cells += `<td class="${isHl ? 'highlighted' : ''}">${val}%</td>`;
+      });
+      tr.innerHTML = cells;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function calculate() {
+    const errEl = document.getElementById('fa-error');
+    errEl.style.display = 'none';
+
+    if (currentMode === 'rpe-to-pct') {
+      const rpe  = parseFloat(document.getElementById('sel-rpe').value);
+      const reps = parseInt(document.getElementById('sel-reps-rpe').value);
+      const pct  = RPE_TABLE[rpe][reps - 1];
+
+      document.getElementById('result-label').textContent = 'Pourcentage de 1RM estimé';
+      document.getElementById('result-value').textContent = pct + '%';
+      document.getElementById('result-sub').textContent   = `RPE ${rpe} × ${reps} rep${reps > 1 ? 's' : ''}`;
+      document.getElementById('result-context').innerHTML =
+        `<strong>Ce que ça veut dire :</strong> À RPE ${rpe} sur ${reps} rep${reps > 1 ? 's' : ''}, tu soulèves environ <strong>${pct}% de ta 1RM</strong>. ${RPE_CONTEXT[rpe]}`;
+
+      buildTable(rpe, reps);
+
+    } else {
+      const pct  = parseFloat(document.getElementById('inp-pct').value);
+      const reps = parseInt(document.getElementById('sel-reps-pct').value);
+
+      if (!pct || pct < 50 || pct > 100) {
+        errEl.style.display = 'block';
+        document.getElementById('result-card').classList.remove('visible');
+        document.getElementById('table-ref').classList.remove('visible');
+        return;
+      }
+
+      const { rpe, diff } = findClosestRPE(pct, reps);
+      const exactPct = RPE_TABLE[rpe][reps - 1];
+      const approx   = diff > 1.5;
+
+      document.getElementById('result-label').textContent = 'RPE estimé';
+      document.getElementById('result-value').textContent = `RPE ${rpe}`;
+      document.getElementById('result-sub').textContent   = `${pct}% × ${reps} rep${reps > 1 ? 's' : ''}${approx ? ' — valeur approchée' : ''}`;
+      document.getElementById('result-context').innerHTML =
+        `<strong>Ce que ça veut dire :</strong> Programmer à <strong>${pct}% de ta 1RM</strong> sur ${reps} rep${reps > 1 ? 's' : ''} correspond à environ <strong>RPE ${rpe}</strong> (soit ${exactPct}% dans la table). ${RPE_CONTEXT[rpe]}`;
+
+      buildTable(rpe, reps);
+    }
+
+    document.getElementById('result-card').classList.add('visible');
+    document.getElementById('table-ref').classList.add('visible');
+
+    setTimeout(() => {
+      document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  // Enter key on % input
+  document.getElementById('inp-pct').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); calculate(); }
+  });
+</script>
+</body>
+</html>
